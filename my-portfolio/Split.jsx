@@ -2,71 +2,73 @@ import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText as GSAPSplitText } from "gsap/SplitText";
+import { CustomEase } from "gsap/CustomEase";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
+gsap.registerPlugin(ScrollTrigger, GSAPSplitText, CustomEase, useGSAP);
 
 const SplitText = ({
   text,
   children,
   className = "",
-  delay = 1.1,
+  delay = 25,
   duration = 0.8,
-  ease = "linear",
-  splitType = "lines",
-  from = { opacity: 0, y: 40 },
+  ease = "power4.out",
+  splitType = "words,lines",
+  from = { opacity: 0, y: 35 },
   to = { opacity: 1, y: 0 },
-  threshold = 0.1,
-  rootMargin = "-100px",
-  textAlign = "center",
+  textAlign = "left",
   tag = "p",
   onLetterAnimationComplete,
   startDelay = 0,
-  useScrollTrigger = true,
+  useScrollTrigger = false,
 }) => {
   const ref = useRef(null);
   const animationCompletedRef = useRef(false);
   const onCompleteRef = useRef(onLetterAnimationComplete);
-  const [fontsLoaded, setFontsLoaded] = useState(false);
+  const [fontsLoaded, setFontsLoaded] = useState(() => {
+    return typeof document !== "undefined" && document.fonts?.status === "loaded";
+  });
 
   useEffect(() => {
     onCompleteRef.current = onLetterAnimationComplete;
   }, [onLetterAnimationComplete]);
 
   useEffect(() => {
-    if (document.fonts.status === "loaded") {
-      setFontsLoaded(true);
-    } else {
+    if (!fontsLoaded && typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready.then(() => setFontsLoaded(true));
     }
-  }, []);
+  }, [fontsLoaded]);
 
   useGSAP(
     () => {
       if (!ref.current || (!text && !children) || !fontsLoaded) return;
-      
-      // FIX: Commented out so the animation runs when the page loads!
-      // if (animationCompletedRef.current) return;
 
       const el = ref.current;
-
       if (el._rbsplitInstance) el._rbsplitInstance.revert();
 
-      const startPct = (1 - threshold) * 100;
-      const marginMatch = /^(-?\d+(?:\.\d+)?)(px|em|rem|%)?$/.exec(rootMargin);
-      const marginValue = marginMatch ? parseFloat(marginMatch[1]) : 0;
-      const marginUnit = marginMatch ? marginMatch[2] || "px" : "px";
-      const sign =
-        marginValue === 0
-          ? ""
-          : marginValue < 0
-            ? `-=${Math.abs(marginValue)}${marginUnit}`
-            : `+=${marginValue}${marginUnit}`;
-      const start = `top ${startPct}%${sign}`;
+      // Resolve easing curve safely with CustomEase
+      let resolvedEase = ease;
+      if (typeof ease === "string" && ease.startsWith("cubic-bezier(")) {
+        const match = ease.match(/cubic-bezier\(([^)]+)\)/);
+        if (match) {
+          const easeId = `ce_${match[1].replace(/[^0-9a-zA-Z]/g, "_")}`;
+          try {
+            resolvedEase = CustomEase.create(easeId, match[1]);
+          } catch {
+            resolvedEase = "power4.out";
+          }
+        }
+      } else if (Array.isArray(ease)) {
+        const easeId = `ce_${ease.join("_").replace(/[^0-9a-zA-Z]/g, "_")}`;
+        try {
+          resolvedEase = CustomEase.create(easeId, ease.join(","));
+        } catch {
+          resolvedEase = "power4.out";
+        }
+      }
 
-      // ==========================================
-      // THE NATIVE GSAP MASK
-      // ==========================================
+      // Initialize GSAP SplitText with lines and words masking
       const splitInstance = new GSAPSplitText(el, {
         type: splitType,
         linesClass: "split-line",
@@ -76,31 +78,31 @@ const SplitText = ({
         mask: "lines",
       });
 
-      // Determine what actually moves (words, chars, or lines)
+      // Target lines or words
       let targets;
-      if (splitType.includes("chars") && splitInstance.chars.length)
+      if (splitType.includes("chars") && splitInstance.chars.length) {
         targets = splitInstance.chars;
-      else if (splitType.includes("words") && splitInstance.words.length)
+      } else if (splitType.includes("words") && splitInstance.words.length) {
         targets = splitInstance.words;
-      else targets = splitInstance.lines;
+      } else {
+        targets = splitInstance.lines;
+      }
 
-      const tween = gsap.fromTo(
+      gsap.fromTo(
         targets,
         { ...from },
         {
           ...to,
           duration,
-          ease: Array.isArray(ease) ? `cubic-bezier(${ease.join(",")})` : ease, 
+          ease: resolvedEase,
           delay: startDelay,
           stagger: delay / 1000,
           ...(useScrollTrigger
             ? {
                 scrollTrigger: {
                   trigger: el,
-                  start,
+                  start: "top 90%",
                   once: true,
-                  fastScrollEnd: true,
-                  anticipatePin: 0.4,
                 },
               }
             : {}),
@@ -110,7 +112,7 @@ const SplitText = ({
           },
           willChange: "transform, opacity",
           force3D: true,
-        },
+        }
       );
 
       el._rbsplitInstance = splitInstance;
@@ -129,37 +131,31 @@ const SplitText = ({
         duration,
         ease,
         splitType,
-        JSON.stringify(from),
-        JSON.stringify(to),
-        threshold,
-        rootMargin,
         fontsLoaded,
         startDelay,
         useScrollTrigger,
       ],
       scope: ref,
-    },
+    }
   );
 
-  const renderTag = () => {
-    const style = {
-      textAlign,
-      display: "inline-block",
-      whiteSpace: "pre-line", 
-      wordWrap: "break-word",
-      willChange: "transform, opacity",
-    };
+  const Tag = tag || "p";
 
-    const Tag = tag || "p";
-
-    return (
-      <Tag ref={ref} style={style} className={className}>
-        {children || text}
-      </Tag>
-    );
-  };
-
-  return renderTag();
+  return (
+    <Tag
+      ref={ref}
+      style={{
+        textAlign,
+        display: "inline-block",
+        whiteSpace: "pre-line",
+        wordWrap: "break-word",
+        willChange: "transform, opacity",
+      }}
+      className={className}
+    >
+      {children || text}
+    </Tag>
+  );
 };
 
 export default SplitText;
