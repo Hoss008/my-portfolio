@@ -5,6 +5,11 @@ import styles from "./ProjectsList.module.css";
 
 const PROJECTS = [
   {
+    name: "Studio Juzenas",
+    tag: "Architecture Studio",
+    url: "https://juzenas.lt/",
+  },
+  {
     name: "Norque Studios™",
     tag: "Agency / Co-Founder",
     url: "https://norquestudios.com",
