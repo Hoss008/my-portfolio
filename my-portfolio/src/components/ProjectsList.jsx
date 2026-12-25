@@ -34,11 +34,6 @@ const PROJECTS = [
     tag: "Full-Stack Storefront",
     url: "https://github.com/Hoss008/react-ecommerce-project",
   },
-  {
-    name: "Invoicing SaaS",
-    tag: "Financial SaaS",
-    url: "https://github.com/Hoss008/invoice-system-for-my-agency",
-  },
 ];
 
 const containerVariants = {
