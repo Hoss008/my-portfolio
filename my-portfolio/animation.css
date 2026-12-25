@@ -12,3 +12,14 @@
 .text-type__cursor--hidden {
   display: none;
 }
+
+/* GSAP SplitText line masking utilities */
+.split-line {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.split-line-mask {
+  overflow: hidden !important;
+  display: block;
+}

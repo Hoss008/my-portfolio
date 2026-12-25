@@ -1,0 +1,141 @@
+.brandsSection {
+  grid-column: 7/13;
+  grid-row: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-self: end;
+}
+
+.brandsTitle {
+  font-family: "Roboto", sans-serif;
+  font-size: 0.75rem;
+  color: #888888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.brandsList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.brandItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 0.875rem;
+  border-top: 0.0625rem solid #222222;
+  font-family: "Roboto", sans-serif;
+  font-size: 1rem;
+  color: #ffffff;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease;
+  will-change: transform, opacity;
+}
+
+.brandsList > li:last-child .brandItem {
+  border-bottom: 0.0625rem solid #222222;
+}
+
+/* Sibling focus dimming */
+.dimmed {
+  opacity: 0.32;
+}
+
+.active {
+  opacity: 1;
+  transform: translateX(6px);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.name {
+  font-weight: 400;
+}
+
+.tag {
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.6875rem;
+  color: #888888;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.active .tag {
+  opacity: 1;
+  transform: translateX(0);
+  color: #aaaaaa;
+}
+
+/* Dual-arrow viewport */
+.arrowBox {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+  color: #888888;
+  transition: color 0.3s ease;
+  flex-shrink: 0;
+}
+
+.active .arrowBox {
+  color: #ffffff;
+}
+
+.arrowPrimary {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.arrowSecondary {
+  position: absolute;
+  inset: 0;
+  transform: translate(-100%, 100%);
+  transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.active .arrowPrimary {
+  transform: translate(100%, -100%);
+}
+
+.active .arrowSecondary {
+  transform: translate(0, 0);
+}
+
+@media (max-width: 1024px) {
+  .brandsSection {
+    grid-column: 5 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .brandsSection {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    align-self: start;
+  }
+
+  .tag {
+    display: none;
+  }
+}
