@@ -55,7 +55,7 @@ export function MagneticButton({ onClick }) {
       whileTap={{ scale: 0.96 }}
       aria-label="Get in touch via email"
     >
-      <span className={styles.label}>GET IN TOUCH</span>
+      <span className={styles.label}>LET'S CHAT!</span>
       <motion.img
         src={mail}
         alt=""
