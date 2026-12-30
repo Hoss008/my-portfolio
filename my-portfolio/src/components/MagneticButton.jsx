@@ -12,7 +12,7 @@ export function MagneticButton({ onClick }) {
   const y = useMotionValue(0);
 
   // Smooth elastic spring physics
-  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+  const springConfig = { damping: 18, stiffness: 150, mass: 0.1 };
   const springX = useSpring(x, springConfig);
   const springY = useSpring(y, springConfig);
 
