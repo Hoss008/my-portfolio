@@ -51,13 +51,13 @@ export function AmbientBackground() {
       </div>
 
       {/* Editorial aesthetic watermark in center */}
-      <div className={styles.watermark}>
+      {/* <div className={styles.watermark}>
         <span className={styles.coordText}>30°02′44″N 31°14′26″E — CAIRO, EG</span>
         <div className={styles.crosshair}>
           <span className={styles.chH} />
           <span className={styles.chV} />
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }

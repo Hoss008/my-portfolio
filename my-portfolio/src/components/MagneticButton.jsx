@@ -12,7 +12,7 @@ export function MagneticButton({ onClick }) {
   const y = useMotionValue(0);
 
   // Smooth elastic spring physics
-  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+  const springConfig = { damping: 18, stiffness: 150, mass: 0.1 };
   const springX = useSpring(x, springConfig);
   const springY = useSpring(y, springConfig);
 
@@ -55,7 +55,7 @@ export function MagneticButton({ onClick }) {
       whileTap={{ scale: 0.96 }}
       aria-label="Get in touch via email"
     >
-      <span className={styles.label}>GET IN TOUCH</span>
+      <span className={styles.label}>let's talk</span>
       <motion.img
         src={mail}
         alt=""
