@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import styles from "./app.module.css";
 import logo from "./assets/Hossam Logo 1.svg";
 import down from "./assets/down.svg";
-import resume from "./assets/Hossam'sCV.pdf";
+import resume from "./assets/Hossam's CV.pdf";
 import { motion, AnimatePresence } from "framer-motion";
 import TextType from "../Animation";
 import SplitText from "../Split";
